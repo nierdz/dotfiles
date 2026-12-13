@@ -1,0 +1,45 @@
+---
+- name: Update apt cache
+  become: true
+  ansible.builtin.apt:
+    update_cache: true
+
+- name: Update grub
+  become: true
+  ansible.builtin.command: /usr/sbin/update-grub
+  changed_when: true
+
+- name: Restart unbound
+  become: true
+  ansible.builtin.systemd_service:
+    name: unbound
+    state: restarted
+
+- name: Reload NetworkManager
+  become: true
+  ansible.builtin.systemd_service:
+    name: NetworkManager
+    state: reloaded
+
+- name: Restart NetworkManager
+  become: true
+  ansible.builtin.systemd_service:
+    name: NetworkManager
+    state: restarted
+
+- name: Reload udev rules
+  become: true
+  ansible.builtin.command: udevadm control --reload-rules
+  changed_when: true
+  notify: Trigger udev
+
+- name: Trigger udev
+  become: true
+  ansible.builtin.command: udevadm trigger
+  changed_when: true
+
+- name: Load uinput module
+  become: true
+  community.general.modprobe:
+    name: uinput
+    state: present

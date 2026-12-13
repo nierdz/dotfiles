@@ -1,0 +1,70 @@
+---
+- name: Remove apt files from the previous setup
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ debian_legacy_apt_files }}"
+  notify: Update apt cache
+
+- name: Configure Debian repositories (testing + unstable)
+  become: true
+  ansible.builtin.copy:
+    src: apt/debian.sources
+    dest: /etc/apt/sources.list.d/debian.sources
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Update apt cache
+
+- name: Configure apt pinning
+  become: true
+  ansible.builtin.copy:
+    src: "apt/{{ item }}.pref"
+    dest: "/etc/apt/preferences.d/{{ item }}.pref"
+    owner: root
+    group: root
+    mode: "0644"
+  loop: [debian, mozilla, sury]
+  notify: Update apt cache
+
+- name: Check for the Sury keyring
+  ansible.builtin.stat:
+    path: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
+  register: debian_sury_keyring
+
+- name: Install the Sury keyring
+  become: true
+  ansible.builtin.apt:
+    deb: https://packages.sury.org/debsuryorg-archive-keyring.deb
+  when: not debian_sury_keyring.stat.exists
+
+- name: Configure third-party repositories
+  become: true
+  ansible.builtin.deb822_repository:
+    name: "{{ item.name }}"
+    uris: "{{ item.uris }}"
+    suites: "{{ item.suites }}"
+    components: "{{ item.components }}"
+    architectures: "{{ item.architectures | default(omit) }}"
+    signed_by: "{{ item.signed_by }}"
+  loop: "{{ debian_apt_repositories }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: Update apt cache
+
+- name: Install extrepo
+  become: true
+  ansible.builtin.apt:
+    name: extrepo
+    update_cache: true
+
+- name: Enable the mise repository
+  become: true
+  ansible.builtin.command: extrepo enable mise
+  args:
+    creates: /etc/apt/sources.list.d/extrepo_mise.sources
+  notify: Update apt cache
+
+- name: Flush handlers so new repositories are available
+  ansible.builtin.meta: flush_handlers

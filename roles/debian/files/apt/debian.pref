@@ -1,0 +1,15 @@
+# Managed by Ansible (dotfiles repository)
+# testing/unstable system: testing wins when it has the package,
+# otherwise unstable is used automatically. experimental only on demand
+# (apt install -t experimental <package>).
+Package: *
+Pin: release a=testing
+Pin-Priority: 900
+
+Package: *
+Pin: release a=unstable
+Pin-Priority: 800
+
+Package: *
+Pin: release a=experimental
+Pin-Priority: 1

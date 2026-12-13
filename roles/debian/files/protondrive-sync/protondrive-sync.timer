@@ -1,0 +1,11 @@
+# ~/.config/systemd/user/protondrive-sync.timer (Debian only), managed by the dotfiles repository.
+# Runs protondrive-sync one minute after login, then every 5 minutes.
+[Unit]
+Description=Proton Drive two-way sync every 5 minutes
+
+[Timer]
+OnStartupSec=1min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

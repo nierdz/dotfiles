@@ -1,0 +1,5 @@
+# Managed by Ansible (dotfiles repository)
+# PHP comes from packages.sury.org (same version as on macOS)
+Package: *
+Pin: origin packages.sury.org
+Pin-Priority: 990

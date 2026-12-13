@@ -1,0 +1,37 @@
+---
+- name: Configure XDG user directories (global)
+  become: true
+  ansible.builtin.copy:
+    content: |
+      # Managed by Ansible (dotfiles repository)
+      DOWNLOAD=Downloads
+    dest: /etc/xdg/user-dirs.defaults
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Configure XDG user directories (user)
+  ansible.builtin.copy:
+    content: |
+      # Managed by Ansible (dotfiles repository)
+      XDG_DOWNLOAD_DIR="$HOME/Downloads"
+    dest: "{{ ansible_facts['user_dir'] }}/.config/user-dirs.dirs"
+    mode: "0644"
+
+- name: Remove unused default home directories when they are empty
+  ansible.builtin.command: rmdir "{{ ansible_facts['user_dir'] }}/{{ item }}"
+  args:
+    removes: "{{ ansible_facts['user_dir'] }}/{{ item }}"
+  register: debian_rmdir
+  changed_when: debian_rmdir.rc == 0
+  failed_when: false
+  loop: "{{ debian_unused_home_dirs }}"
+
+- name: Apply GNOME settings
+  community.general.dconf:
+    key: "{{ item.key }}"
+    value: "{{ item.value }}"
+    state: present
+  loop: "{{ debian_dconf_settings }}"
+  loop_control:
+    label: "{{ item.key }}"
