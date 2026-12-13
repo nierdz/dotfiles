@@ -106,6 +106,12 @@ Symlinked dotfiles: `.bashrc`, `.bash_profile`, `.bashrc.d/`, git
 (`~/.config/git/{config,ignore,commit-template}`), kitty, mise, neovim, starship,
 yamllint, `~/.ssh/config` and `~/.local/bin/protondrive-sync`.
 
+The starship prompt uses Nerd Font icons (kitty ships the symbols, Hack stays
+unpatched), shows the OS icon instead of the hostname (hostname over SSH
+only), the exit code with the signal name, git line counts and the
+nesting level, sends a desktop notification when a command takes more than 30 s,
+and shows Kubernetes contexts whose name contains `prod` in red.
+
 ### macOS
 
 - Everything listed in `roles/macos/files/Brewfile`; Homebrew bash is the login shell.
@@ -116,6 +122,10 @@ yamllint, `~/.ssh/config` and `~/.local/bin/protondrive-sync`.
   screenshots go to `~/Pictures/Screenshots`.
 - PC keyboard (French AZERTY): macOS stays vanilla, the Windows key is Cmd.
   In kitty, left Option is Alt and right Option is AltGr.
+- `zscaler-start` / `zscaler-kill` shell functions start or stop the Zscaler
+  launchd daemons and agents until the next reboot or login (adapted from
+  [kill-zscaler](https://github.com/bkahlert/kill-zscaler), only defined when the
+  Zscaler app is installed).
 
 ### Debian
 
