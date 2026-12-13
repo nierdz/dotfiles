@@ -122,6 +122,10 @@ and shows Kubernetes contexts whose name contains `prod` in red.
   screenshots go to `~/Pictures/Screenshots`.
 - PC keyboard (French AZERTY): macOS stays vanilla, the Windows key is Cmd.
   In kitty, left Option is Alt and right Option is AltGr.
+- `zscaler-start` / `zscaler-kill` shell functions start or stop the Zscaler
+  launchd daemons and agents until the next reboot or login (adapted from
+  [kill-zscaler](https://github.com/bkahlert/kill-zscaler), only defined when the
+  Zscaler app is installed).
 
 ### Debian
 
