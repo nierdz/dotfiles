@@ -106,6 +106,12 @@ Symlinked dotfiles: `.bashrc`, `.bash_profile`, `.bashrc.d/`, git
 (`~/.config/git/{config,ignore,commit-template}`), kitty, mise, neovim, starship,
 yamllint, `~/.ssh/config` and `~/.local/bin/protondrive-sync`.
 
+The starship prompt uses Nerd Font icons (kitty ships the symbols, Hack stays
+unpatched), shows the OS icon instead of the hostname (hostname over SSH
+only), the exit code with the signal name, git line counts and the
+nesting level, sends a desktop notification when a command takes more than 30 s,
+and shows Kubernetes contexts whose name contains `prod` in red.
+
 ### macOS
 
 - Everything listed in `roles/macos/files/Brewfile`; Homebrew bash is the login shell.

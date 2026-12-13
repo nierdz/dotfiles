@@ -1,17 +1,120 @@
 # ~/.config/starship.toml, symlinked from the dotfiles repository.
-add_newline = false
+# Icons are Nerd Font glyphs (written as \u escapes): kitty ships the Nerd Font
+# symbols as a fallback, so the main font (Hack) does not need to be patched.
 
-[hostname]
-ssh_only = false
+# Blank line between prompts; line_break (on by default) puts ❯ on its own line
+add_newline = true
+
+# Same as the default prompt, with the OS icon in place of the hostname:
+# "keet in <icon> in ~/dir", the hostname is added over SSH only
+format = "$username$os$hostname$all"
+
+# Colors of the Base16 Material kitty theme that have no ANSI equivalent
+palette = "material"
+
+[palettes.material]
+orange = "#f78c6c"
+danger = "#ff5370"
+comment = "#546e7a"
+
+[os]
+disabled = false
+format = "[$symbol]($style)"
+style = "bold white"
+
+[os.symbols]
+Macos = "\uF302 "
+Debian = "\uF306 "
+Linux = "\uF31A "
 
 [username]
 show_always = true
 
-[kubernetes]
-disabled = false
+[hostname]
+format = "[$ssh_symbol$hostname]($style) "
+ssh_symbol = "\uEB01 "
 
 [directory]
+# "in" moved here from the hostname module, which is hidden outside SSH
+format = "in [$path]($style)[$read_only]($read_only_style) "
 truncate_to_repo = false
+truncation_symbol = "…/"
+read_only = " \U000F033E"
+
+[directory.substitutions]
+"~/git" = "\uE702 "
+
+# Exit code of the last command, with the signal name (SIGINT, SIGKILL...)
+[status]
+disabled = false
+format = "[$symbol$status( $signal_name)]($style) "
+map_symbol = true
+symbol = "\uF00D "
+not_executable_symbol = "\uF05E "
+not_found_symbol = "\uF002 "
+sigint_symbol = "\uF256 "
+signal_symbol = "\uF0E7 "
+
+[cmd_duration]
+show_notifications = true
+min_time_to_notify = 30_000
+
+# Number of jobs suspended with ctrl-z
+[jobs]
+symbol = "\uF013 "
+
+# Shown in nested shells only (SHLVL >= 2)
+[shlvl]
+disabled = false
+symbol = "\uF120 "
+style = "bold yellow"
+
+[git_branch]
+symbol = "\uF418 "
+
+[git_commit]
+tag_symbol = " \uF412 "
+
+# Lines added/removed in the working tree
+[git_metrics]
+disabled = false
+
+[kubernetes]
+disabled = false
+symbol = "\U000F10FE "
+# The first matching entry wins: production contexts (name containing "prod")
+# show up in red with a warning sign, long EKS/GKE names are shortened
+contexts = [
+  { context_pattern = "arn:aws:eks:[\\w-]+:\\d+:cluster/(?P<cluster>[\\w-]*prod[\\w-]*)", context_alias = "eks:$cluster", style = "bold danger", symbol = "\uF071 \U000F10FE " },
+  { context_pattern = "gke_[\\w-]+_[\\w-]+_(?P<cluster>[\\w-]*prod[\\w-]*)", context_alias = "gke:$cluster", style = "bold danger", symbol = "\uF071 \U000F10FE " },
+  { context_pattern = ".*prod.*", style = "bold danger", symbol = "\uF071 \U000F10FE " },
+  { context_pattern = "arn:aws:eks:[\\w-]+:\\d+:cluster/(?P<cluster>[\\w-]+)", context_alias = "eks:$cluster" },
+  { context_pattern = "gke_[\\w-]+_[\\w-]+_(?P<cluster>[\\w-]+)", context_alias = "gke:$cluster" },
+]
+
+[python]
+symbol = "\uE235 "
+
+[golang]
+symbol = "\uE627 "
+
+[rust]
+symbol = "\U000F1617 "
+
+[lua]
+symbol = "\uE620 "
+
+[helm]
+symbol = "\uE7FB "
+
+[docker_context]
+symbol = "\uF308 "
+
+[aws]
+symbol = "\uF0EF "
+
+[gcloud]
+symbol = "\U000F11F6 "
 
 [terraform]
 disabled = true
