@@ -1,0 +1,27 @@
+# ~/.config/git/config, symlinked from the dotfiles repository.
+# Machine-local settings (credential helpers...) go to ~/.gitconfig, which git also reads.
+[user]
+	email = kevin@igln.fr
+	name = nierdz
+[commit]
+	template = ~/.config/git/commit-template
+	verbose = true
+[pull]
+	rebase = false
+[push]
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[rerere]
+	enabled = true
+[diff]
+	algorithm = histogram
+	colorMoved = default
+[merge]
+	conflictStyle = zdiff3
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true

@@ -1,0 +1,26 @@
+# ~/.config/starship.toml, symlinked from the dotfiles repository.
+add_newline = false
+
+[hostname]
+ssh_only = false
+
+[username]
+show_always = true
+
+[kubernetes]
+disabled = false
+
+[directory]
+truncate_to_repo = false
+
+[terraform]
+disabled = true
+
+[nodejs]
+disabled = true
+
+[java]
+disabled = true
+
+[package]
+disabled = true

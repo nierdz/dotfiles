@@ -1,0 +1,9 @@
+
+
+# <type>: <subject>
+#   imperative, present tense, lowercase, no final period, <= 72 chars
+#   types: feat fix docs style refactor perf test chore
+#
+# <body>: what and why, not how
+#
+# <footer>: BREAKING CHANGE: ..., Closes #123

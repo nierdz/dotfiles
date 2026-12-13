@@ -1,0 +1,4 @@
+# Global gitignore
+.DS_Store
+*.swp
+.envrc.local

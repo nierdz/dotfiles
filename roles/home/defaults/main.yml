@@ -1,0 +1,70 @@
+---
+home_dir: "{{ ansible_facts['user_dir'] }}"
+home_files: "{{ role_path }}/files"
+
+home_directories:
+  - { path: .bashrc.d, mode: "0755" }
+  - { path: .config/git, mode: "0755" }
+  - { path: .config/kitty, mode: "0755" }
+  - { path: .config/mise, mode: "0755" }
+  - { path: .config/rclone, mode: "0700" } # rclone.conf holds the Proton credentials
+  - { path: .config/yamllint, mode: "0755" }
+  - { path: .local/bin, mode: "0755" }
+  - { path: .ssh, mode: "0700" }
+  - { path: protondrive, mode: "0700" } # synced with Proton Drive (protondrive-sync)
+
+# Symlinks from $HOME to this repository: src is relative to files/, dest to $HOME.
+# Optional `os` limits a link to one OS family (Darwin or Debian).
+home_links:
+  - { src: bash/bashrc, dest: .bashrc }
+  - { src: bash/bash_profile, dest: .bash_profile }
+  - { src: bin/protondrive-sync, dest: .local/bin/protondrive-sync }
+  - { src: git/config, dest: .config/git/config }
+  - { src: git/ignore, dest: .config/git/ignore }
+  - { src: git/commit-template, dest: .config/git/commit-template }
+  - { src: kitty/kitty.conf, dest: .config/kitty/kitty.conf }
+  - { src: kitty/linux.conf, dest: .config/kitty/linux.conf }
+  - { src: kitty/macos.conf, dest: .config/kitty/macos.conf }
+  - { src: mise/config.toml, dest: .config/mise/config.toml }
+  - { src: nvim, dest: .config/nvim }
+  - { src: rclone/protondrive-filters.txt, dest: .config/rclone/protondrive-filters.txt }
+  - { src: ssh/config, dest: .ssh/config }
+  - { src: starship.toml, dest: .config/starship.toml }
+  - { src: yamllint/config, dest: .config/yamllint/config }
+
+# Installed with `composer global require` (uses the pinned PHP)
+home_composer_global_packages:
+  - friendsofphp/php-cs-fixer
+  - squizlabs/php_codesniffer
+
+# Files left behind by the previous version of this repository
+home_legacy_files:
+  - .bashrc.d/aliases
+  - .bashrc.d/golang
+  - .cache/opencode # opencode was dropped (installed by hand), with its config and data
+  - .config/karabiner # Karabiner-Elements was dropped, link to a removed directory
+  - .config/opencode
+  - .local/share/opencode
+  - .opencode
+  - .vim # Vundle plugins of the former vim setup, neovim uses ~/.config/nvim
+  - .vimrc
+  - .yamllint.yml
+home_legacy_binaries:
+  - composer
+  - dive
+  - hadolint
+  - helm
+  - jl
+  - kubectl
+  - kustomize
+  - LICENSE
+  - LICENSE.txt
+  - mc
+  - mkcert
+  - packer
+  - README.md
+  - shfmt
+  - starship
+  - stern
+  - terraform
+  - tflint

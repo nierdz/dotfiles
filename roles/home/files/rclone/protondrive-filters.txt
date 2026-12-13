@@ -1,0 +1,17 @@
+# rclone filters for protondrive-sync, symlinked from the dotfiles repository.
+# After changing this file, run `protondrive-sync --resync` once (bisync requires it).
+# OS metadata
+- .DS_Store
+- ._*
+- .Spotlight-V100/**
+- .Trashes/**
+- .fseventsd/**
+- .Trash-*/**
+- .directory
+- Thumbs.db
+- desktop.ini
+# editor and office temporary files
+- *~
+- *.swp
+- .~lock.*#
+- ~$*

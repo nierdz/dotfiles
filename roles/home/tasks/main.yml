@@ -1,0 +1,13 @@
+---
+- name: Clean up the previous setup
+  ansible.builtin.import_tasks: legacy.yml
+  tags: [legacy]
+- name: Link dotfiles
+  ansible.builtin.import_tasks: dotfiles.yml
+  tags: [dotfiles]
+- name: Install mise tools
+  ansible.builtin.import_tasks: mise.yml
+  tags: [mise]
+- name: Install composer
+  ansible.builtin.import_tasks: composer.yml
+  tags: [composer, php]

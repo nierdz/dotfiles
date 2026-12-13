@@ -1,0 +1,29 @@
+# shellcheck shell=bash
+# ~/.bashrc, symlinked from the dotfiles repository.
+# OS- and tool-specific bits live in ~/.bashrc.d/*.sh, each one guarded so that
+# a missing tool never breaks the shell. Must stay compatible with bash 3.2.
+
+# If not running interactively, don't do anything
+case $- in
+  *i*) ;;
+  *) return ;;
+esac
+
+# History
+shopt -s checkwinsize cmdhist histappend
+# exported so that a child bash that skips ~/.bashrc (e.g. bash --norc) does not
+# truncate ~/.bash_history to the default 500 lines when it exits
+export HISTSIZE=100000
+export HISTFILESIZE=200000
+export HISTTIMEFORMAT="%F %T  "
+export HISTCONTROL=ignoreboth
+PROMPT_COMMAND="history -a; history -c; history -r${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+
+export EDITOR=nvim
+export VISUAL=nvim
+
+for file in ~/.bashrc.d/*.sh; do
+  # shellcheck source=/dev/null
+  [ -r "$file" ] && . "$file"
+done
+unset file

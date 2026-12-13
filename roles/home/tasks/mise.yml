@@ -1,0 +1,5 @@
+---
+- name: Install tools declared in ~/.config/mise/config.toml
+  ansible.builtin.command: mise install --yes
+  register: home_mise_install
+  changed_when: "'all tools are installed' not in (home_mise_install.stdout + home_mise_install.stderr)"
