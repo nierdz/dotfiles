@@ -1,6 +1,8 @@
+# Commit message template
+
 ## Template
 
-```
+```text
 <type>: <subject>\n\n
 <body>\n
 <footer>
@@ -9,7 +11,7 @@
 ## Details
 
 - Subject: use the imperative, present tense: "change" not "changed", don't capitalize first letter, no (.) at the end.
-- Body: like <subject>
+- Body: like `<subject>`
 - Footer: place for breaking changes, github issues...
 - Type:
   - feat: A new feature
