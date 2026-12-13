@@ -1,2 +1,4 @@
-venv
-playbook.retry
+.venv/
+.ansible/
+.DS_Store
+*.retry

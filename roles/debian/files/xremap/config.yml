@@ -1,0 +1,86 @@
+# ~/.config/xremap/config.yml (Debian only), symlinked from the dotfiles repository.
+# Make GNOME behave like macOS on a PC keyboard: the Windows key acts as Cmd.
+# kitty is excluded, it gets macOS-like super+key shortcuts from kitty/linux.conf.
+# Super+H/M are left to GNOME (minimize, like Cmd+H/M), Super+Tab switches apps,
+# Ctrl+Super+arrows tile windows (GNOME settings in roles/debian/defaults).
+keymap:
+  - name: Cmd-like shortcuts
+    application:
+      not: [kitty]
+    exact_match: true
+    remap:
+      Super-a: C-a
+      Super-b: C-b
+      Super-c: C-c
+      Super-d: C-d
+      Super-e: C-e
+      Super-f: C-f
+      Super-g: C-g
+      Super-i: C-i
+      Super-j: C-j
+      Super-k: C-k
+      Super-l: C-l
+      Super-n: C-n
+      Super-o: C-o
+      Super-p: C-p
+      Super-q: C-q
+      Super-r: C-r
+      Super-s: C-s
+      Super-t: C-t
+      Super-u: C-u
+      Super-v: C-v
+      Super-w: C-w
+      Super-x: C-x
+      Super-y: C-y
+      Super-z: C-z
+      Super-Shift-a: C-Shift-a
+      Super-Shift-b: C-Shift-b
+      Super-Shift-c: C-Shift-c
+      Super-Shift-d: C-Shift-d
+      Super-Shift-e: C-Shift-e
+      Super-Shift-f: C-Shift-f
+      Super-Shift-g: C-Shift-g
+      Super-Shift-i: C-Shift-i
+      Super-Shift-j: C-Shift-j
+      Super-Shift-k: C-Shift-k
+      Super-Shift-l: C-Shift-l
+      Super-Shift-n: C-Shift-n
+      Super-Shift-o: C-Shift-o
+      Super-Shift-p: C-Shift-p
+      Super-Shift-q: C-Shift-q
+      Super-Shift-r: C-Shift-r
+      Super-Shift-s: C-Shift-s
+      Super-Shift-t: C-Shift-t
+      Super-Shift-u: C-Shift-u
+      Super-Shift-v: C-Shift-v
+      Super-Shift-w: C-Shift-w
+      Super-Shift-x: C-Shift-x
+      Super-Shift-y: C-Shift-y
+      Super-Shift-z: C-Shift-z
+  - name: macOS text navigation
+    application:
+      not: [kitty]
+    exact_match: true
+    remap:
+      # Cmd+arrows: line and document start/end
+      Super-Left: Home
+      Super-Right: End
+      Super-Up: C-Home
+      Super-Down: C-End
+      Super-Shift-Left: Shift-Home
+      Super-Shift-Right: Shift-End
+      Super-Shift-Up: C-Shift-Home
+      Super-Shift-Down: C-Shift-End
+      Super-Backspace: [Shift-Home, Backspace]
+      # Option+arrows: word jumps
+      Alt-Left: C-Left
+      Alt-Right: C-Right
+      Alt-Shift-Left: C-Shift-Left
+      Alt-Shift-Right: C-Shift-Right
+      Alt-Backspace: C-Backspace
+  - name: macOS screenshots
+    exact_match: true
+    remap:
+      Super-Shift-3: Shift-Print # whole screen
+      Super-Shift-4: Print # screenshot UI (area)
+      Super-Shift-5: Print

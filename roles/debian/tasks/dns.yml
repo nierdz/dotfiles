@@ -1,0 +1,44 @@
+---
+- name: Remove bind9 leftovers
+  become: true
+  ansible.builtin.apt:
+    name: bind9
+    state: absent
+    purge: true
+
+- name: Configure unbound
+  become: true
+  ansible.builtin.copy:
+    src: unbound/local.conf
+    dest: /etc/unbound/unbound.conf.d/local.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart unbound
+
+- name: Start unbound at boot
+  become: true
+  ansible.builtin.systemd_service:
+    name: unbound
+    enabled: true
+    state: started
+
+- name: Prevent NetworkManager from managing /etc/resolv.conf
+  become: true
+  ansible.builtin.copy:
+    src: networkmanager/dns.conf
+    dest: /etc/NetworkManager/conf.d/dns.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload NetworkManager
+
+- name: Use unbound as resolver
+  become: true
+  ansible.builtin.copy:
+    src: resolv.conf
+    dest: /etc/resolv.conf
+    owner: root
+    group: root
+    mode: "0644"
+    follow: false

@@ -1,0 +1,17 @@
+# ~/.ssh/config, symlinked from the dotfiles repository.
+# Per-host settings go to ~/.ssh/*.config (included first, so they win).
+Include ~/.ssh/*.config
+
+Host *
+  # UseKeychain only exists on macOS
+  IgnoreUnknown UseKeychain
+  UseKeychain yes
+  AddKeysToAgent yes
+  HashKnownHosts no
+  StrictHostKeyChecking accept-new
+  ForwardAgent yes
+  ControlMaster auto
+  ControlPath ~/.ssh/%r@%h:%p
+  ControlPersist 60m
+  ServerAliveInterval 60
+  TCPKeepAlive yes

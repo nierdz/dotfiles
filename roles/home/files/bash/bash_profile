@@ -1,0 +1,5 @@
+# shellcheck shell=bash
+# ~/.bash_profile, symlinked from the dotfiles repository.
+# Login shells (every terminal on macOS) read this file and not ~/.bashrc.
+# shellcheck source=/dev/null
+[ -r ~/.bashrc ] && . ~/.bashrc

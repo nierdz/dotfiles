@@ -1,0 +1,9 @@
+# ~/.config/systemd/user/protondrive-sync.service (Debian only), managed by the dotfiles repository.
+[Unit]
+Description=Proton Drive two-way sync (rclone bisync)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/protondrive-sync
+Nice=10
+IOSchedulingClass=idle

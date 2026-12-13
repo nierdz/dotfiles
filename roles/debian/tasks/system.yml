@@ -1,0 +1,50 @@
+---
+- name: Enable the boot splash screen
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/default/grub
+    regexp: "^GRUB_CMDLINE_LINUX_DEFAULT="
+    line: 'GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"'
+  notify: Update grub
+
+- name: Let NetworkManager manage interfaces declared in /etc/network/interfaces
+  become: true
+  ansible.builtin.replace:
+    path: /etc/NetworkManager/NetworkManager.conf
+    regexp: '^\[ifupdown\]\nmanaged=[a-z]*$'
+    replace: '[ifupdown]\nmanaged=true'
+  notify: Restart NetworkManager
+
+- name: Use neovim as default editor
+  become: true
+  community.general.alternatives:
+    name: editor
+    path: /usr/bin/nvim
+
+- name: Create ~/.local/bin
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.local/bin"
+    state: directory
+    mode: "0755"
+
+- name: Expose Debian-renamed binaries under their usual names
+  ansible.builtin.file:
+    src: "{{ item.src }}"
+    dest: "{{ ansible_facts['user_dir'] }}/.local/bin/{{ item.dest }}"
+    state: link
+  loop:
+    - { src: /usr/bin/batcat, dest: bat }
+    - { src: /usr/bin/fdfind, dest: fd }
+
+# The previous setup downloaded docker-compose there; it would shadow the
+# docker-compose-plugin package. Symlinks (e.g. from Docker Desktop) are kept.
+- name: Look for the docker-compose binary of the previous setup
+  ansible.builtin.stat:
+    path: "{{ ansible_facts['user_dir'] }}/.docker/cli-plugins/docker-compose"
+  register: debian_old_compose
+
+- name: Remove it, the docker-compose-plugin package provides docker compose
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/.docker/cli-plugins/docker-compose"
+    state: absent
+  when: debian_old_compose.stat.exists and not debian_old_compose.stat.islnk

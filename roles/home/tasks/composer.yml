@@ -1,0 +1,15 @@
+---
+- name: Install composer {{ composer_version }}
+  ansible.builtin.get_url:
+    url: "https://getcomposer.org/download/{{ composer_version }}/composer.phar"
+    checksum: "sha256:https://getcomposer.org/download/{{ composer_version }}/composer.phar.sha256sum"
+    dest: "{{ home_dir }}/.local/bin/composer"
+    mode: "0755"
+
+- name: Install global composer packages
+  community.general.composer:
+    command: require
+    global_command: true
+    arguments: "{{ item }}"
+    composer_executable: "{{ home_dir }}/.local/bin/composer"
+  loop: "{{ home_composer_global_packages }}"

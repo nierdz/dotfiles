@@ -1,0 +1,5 @@
+# Managed by Ansible (dotfiles repository)
+# Always take Firefox from Mozilla's repository
+Package: *
+Pin: origin packages.mozilla.org
+Pin-Priority: 1000

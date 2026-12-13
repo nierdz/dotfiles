@@ -1,11 +1,12 @@
 ---
-- name: Install everything
+- name: Configure workstation
   hosts: localhost
-  pre_tasks:
-    - name: Inject packages list in ansible_facts
-      ansible.builtin.package_facts:
-        manager: "auto"
-      tags: [always]
-      when: ansible_distribution != "MacOSX"
   roles:
-    - { role: dotfiles, tags: ['dotfiles'] }
+    - role: debian
+      tags: [debian]
+      when: ansible_facts['os_family'] == 'Debian'
+    - role: macos
+      tags: [macos]
+      when: ansible_facts['os_family'] == 'Darwin'
+    - role: home
+      tags: [home]

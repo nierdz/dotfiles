@@ -1,0 +1,28 @@
+# ~/.config/mise/config.toml, symlinked from the dotfiles repository.
+# Pin a version when needed, e.g. `kubectl = "1.32"` (prefixes are allowed).
+[tools]
+node = "latest"
+
+# containers
+dive = "latest"
+hadolint = "latest"
+
+# kubernetes
+helm = "latest"
+kubectl = "latest"
+kustomize = "latest"
+stern = "latest"
+
+# hashicorp
+packer = "latest"
+terraform = "latest"
+tflint = "latest"
+
+# misc
+"npm:@qwen-code/qwen-code" = "latest"
+mc = "latest"
+mkcert = "latest"
+ruff = "latest"
+shellcheck = "latest"
+shfmt = "latest"
+starship = "latest"

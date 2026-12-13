@@ -1,0 +1,22 @@
+---
+- name: Configure apt
+  ansible.builtin.import_tasks: apt.yml
+  tags: [apt]
+- name: Install and remove packages
+  ansible.builtin.import_tasks: packages.yml
+  tags: [packages]
+- name: Configure the local DNS resolver
+  ansible.builtin.import_tasks: dns.yml
+  tags: [dns]
+- name: Configure the system
+  ansible.builtin.import_tasks: system.yml
+  tags: [system]
+- name: Install xremap (macOS-like shortcuts)
+  ansible.builtin.import_tasks: xremap.yml
+  tags: [xremap]
+- name: Schedule the Proton Drive sync
+  ansible.builtin.import_tasks: protondrive.yml
+  tags: [protondrive]
+- name: Configure the GNOME desktop
+  ansible.builtin.import_tasks: desktop.yml
+  tags: [desktop]

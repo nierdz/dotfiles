@@ -1,0 +1,162 @@
+---
+- name: Remove dependencies no longer needed
+  ansible.builtin.command: brew autoremove
+  register: macos_autoremove
+  changed_when: "'Uninstalling' in macos_autoremove.stdout"
+
+- name: Check Brewfile dependencies
+  ansible.builtin.command: brew bundle check --no-upgrade --file={{ macos_brewfile }}
+  register: macos_bundle_check
+  changed_when: false
+  failed_when: false
+  check_mode: false # read-only, needed by the next task
+
+- name: Install Brewfile dependencies
+  ansible.builtin.command: brew bundle install --no-upgrade --file={{ macos_brewfile }}
+  when: macos_bundle_check.rc != 0
+  changed_when: true
+
+- name: Add the shivammathur/php tap
+  community.general.homebrew_tap:
+    name: shivammathur/php
+
+- name: Trust the shivammathur/php tap
+  ansible.builtin.command: brew trust --tap shivammathur/php
+  changed_when: false
+
+- name: Install PHP {{ php_version }}
+  community.general.homebrew:
+    name: "shivammathur/php/php@{{ php_version }}"
+    state: present
+  notify: Link PHP into the Homebrew prefix
+
+- name: Get Homebrew prefix
+  ansible.builtin.command: brew --prefix
+  register: macos_brew_prefix
+  changed_when: false
+  check_mode: false # read-only, needed by the next tasks
+
+- name: Allow Homebrew bash as a login shell
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/shells
+    line: "{{ macos_brew_prefix.stdout }}/bin/bash"
+
+- name: Use Homebrew bash as login shell
+  become: true
+  ansible.builtin.user:
+    name: "{{ ansible_facts['user_id'] }}"
+    shell: "{{ macos_brew_prefix.stdout }}/bin/bash"
+
+- name: Read Mission Control shortcuts state
+  ansible.builtin.command: >-
+    /usr/libexec/PlistBuddy -c "Print :AppleSymbolicHotKeys:{{ item }}:enabled"
+    {{ ansible_facts['user_dir'] }}/Library/Preferences/com.apple.symbolichotkeys.plist
+  register: macos_hotkeys
+  changed_when: false
+  failed_when: false
+  check_mode: false # read-only, needed by the next task
+  loop: "{{ macos_disabled_symbolic_hotkeys }}"
+
+- name: Disable Mission Control shortcuts on ctrl+arrows
+  ansible.builtin.command: >-
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys
+    -dict-add {{ item.item }} '<dict><key>enabled</key><false/></dict>'
+  when: item.stdout != 'false'
+  changed_when: true
+  loop: "{{ macos_hotkeys.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  notify: Reload macOS keyboard shortcuts
+
+- name: Read keyboard shortcuts of menu items
+  ansible.builtin.command: defaults read -g NSUserKeyEquivalents
+  register: macos_menu_keys
+  changed_when: false
+  failed_when: false # the key does not exist until a first shortcut is set
+  check_mode: false # read-only, needed by the next task
+
+# Stored as "<menu path>" = "^@\U<arrow>" (^ ctrl, @ cmd)
+- name: Tile windows with ctrl+cmd+arrows
+  ansible.builtin.command:
+    argv:
+      - defaults
+      - write
+      - -g
+      - NSUserKeyEquivalents
+      - -dict-add
+      - "{{ item.path }}"
+      - "^@\\{{ item.key }}"
+  when: >-
+    ('"' ~ item.path ~ '" = "^@\\\\' ~ item.key ~ '";')
+    not in macos_menu_keys.stdout
+  changed_when: true
+  loop: "{{ macos_window_shortcuts }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Configure Finder
+  community.general.osx_defaults:
+    domain: "{{ item.domain }}"
+    key: "{{ item.key }}"
+    type: bool
+    value: "{{ item.value }}"
+  loop: "{{ macos_finder_defaults }}"
+  loop_control:
+    label: "{{ item.key }}"
+  notify: Restart Finder
+
+- name: Configure the Dock
+  community.general.osx_defaults:
+    domain: com.apple.dock
+    key: "{{ item.key }}"
+    type: bool
+    value: "{{ item.value }}"
+  loop: "{{ macos_dock_defaults }}"
+  loop_control:
+    label: "{{ item.key }}"
+  notify: Restart Dock
+
+- name: Create the screenshots directory
+  ansible.builtin.file:
+    path: "{{ macos_screenshots_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Save screenshots to the screenshots directory
+  community.general.osx_defaults:
+    domain: com.apple.screencapture
+    key: location
+    type: string
+    value: "{{ macos_screenshots_dir }}"
+  notify: Restart SystemUIServer
+
+# Proton Drive sync: LaunchAgent running protondrive-sync (roles/home/files/bin)
+# at login and every 5 minutes. It does nothing until the first sync was made by
+# hand, see README.md.
+- name: Create ~/Library/LaunchAgents
+  ansible.builtin.file:
+    path: "{{ ansible_facts['user_dir'] }}/Library/LaunchAgents"
+    state: directory
+    mode: "0755"
+
+- name: Install the Proton Drive sync agent
+  ansible.builtin.copy:
+    src: launchd/{{ macos_protondrive_agent }}.plist
+    dest: "{{ ansible_facts['user_dir'] }}/Library/LaunchAgents/{{ macos_protondrive_agent }}.plist"
+    mode: "0644"
+  notify: Reload the Proton Drive sync agent
+
+- name: Check whether the Proton Drive sync agent is loaded
+  ansible.builtin.command: launchctl print gui/{{ ansible_facts['user_uid'] }}/{{ macos_protondrive_agent }}
+  register: macos_protondrive_loaded
+  changed_when: false
+  failed_when: false
+  check_mode: false # read-only, needed by the next task
+
+- name: Load the Proton Drive sync agent
+  ansible.builtin.command: >-
+    launchctl bootstrap gui/{{ ansible_facts['user_uid'] }}
+    {{ ansible_facts['user_dir'] }}/Library/LaunchAgents/{{ macos_protondrive_agent }}.plist
+  when: macos_protondrive_loaded.rc != 0
+  changed_when: true

@@ -1,0 +1,197 @@
+---
+# Docker does not publish testing/sid suites: use the latest stable codename.
+debian_docker_suite: trixie
+
+# Sury has no testing suite: use the latest stable codename.
+debian_sury_suite: trixie
+
+# Spotify rotates its signing key, check https://www.spotify.com/download/linux/
+debian_spotify_key_url: https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc
+
+debian_apt_repositories:
+  - name: mozilla
+    uris: https://packages.mozilla.org/apt
+    suites: mozilla
+    components: main
+    signed_by: https://packages.mozilla.org/apt/repo-signing-key.gpg
+  - name: docker
+    uris: https://download.docker.com/linux/debian
+    suites: "{{ debian_docker_suite }}"
+    components: stable
+    architectures: amd64
+    signed_by: https://download.docker.com/linux/debian/gpg
+  - name: php
+    uris: https://packages.sury.org/php/
+    suites: "{{ debian_sury_suite }}"
+    components: main
+    signed_by: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
+  - name: spotify
+    uris: https://repository.spotify.com
+    suites: stable
+    components: non-free
+    signed_by: "{{ debian_spotify_key_url }}"
+
+debian_packages:
+  # desktop
+  - cups
+  - evince
+  - file-roller
+  - firefox # from packages.mozilla.org (pinned)
+  - fonts-hack
+  - gnome-core
+  - keepassxc
+  - kitty
+  - libreoffice-calc
+  - libreoffice-writer
+  - papirus-icon-theme
+  - simple-scan
+  - spotify-client
+  - vlc
+  # firmware
+  - firmware-linux
+  - firmware-linux-free
+  - firmware-linux-nonfree
+  # spelling
+  - aspell-en
+  - aspell-fr
+  - hunspell-fr
+  # cli
+  - bash-completion
+  - bat
+  - ccze
+  - curl
+  - direnv
+  - fd-find
+  - file
+  - fzf
+  - gh
+  - git
+  - git-delta
+  - htop
+  - jq
+  - libnotify-bin # notify-send, used by protondrive-sync
+  - lsb-release
+  - lsof
+  - neovim
+  - rclone # Proton Drive sync (protondrive-sync)
+  - ripgrep
+  - rsync
+  - subversion
+  - tig
+  - tree
+  - unzip # xremap archive
+  - wget
+  - xmlstarlet
+  # network
+  - dnsutils
+  - inetutils-telnet
+  - ipcalc
+  - iptraf-ng
+  - net-tools
+  - netcat-openbsd
+  - nethogs
+  - siege
+  - tcpdump
+  - traceroute
+  - unbound
+  - whois
+  # dev
+  - build-essential
+  - extrepo # used to enable the mise repository
+  - libnss3-tools # mkcert
+  - php{{ php_version }}-cli
+  - php{{ php_version }}-xml
+  - strace
+  # docker
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-ce
+  - docker-ce-cli
+  - docker-compose-plugin
+
+debian_packages_absent:
+  - bind9 # replaced by unbound
+  - composer # Debian package pulls Debian's PHP, the phar is used instead
+  - filezilla
+  - firefox-esr
+  - golang
+  - iptraf
+  - nautilus-nextcloud
+  - netcat-traditional
+  - nextcloud-desktop
+  - nodejs # replaced by mise
+  - numix-gtk-theme
+  - numix-icon-theme
+  - podman
+  - python3-docker
+  - python3-pip
+  - rhythmbox
+  - silversearcher-ag
+  - vim # replaced by neovim; vim-tiny stays as the system vi
+
+# Files left behind by the previous version of this repository
+debian_legacy_apt_files:
+  - /etc/apt/preferences
+  - /etc/apt/sources.list
+  - /etc/apt/sources.list.d/docker.list
+  - /etc/apt/sources.list.d/nodejs.list
+  - /etc/apt/sources.list.d/spotify.list
+  - /etc/apt/trusted.gpg.d/docker.asc
+  - /etc/apt/trusted.gpg.d/node.asc
+  - /etc/apt/trusted.gpg.d/spotify.asc
+
+# xremap: macOS-like shortcuts on GNOME (GNOME build, Wayland)
+debian_xremap_version: "0.15.20"
+debian_xremap_sha256: fe4ca06ec5ca9584ab8e73cd7a4a8f3e9d2784d552bda00fcb6d40259a57b5cb
+debian_xremap_url: >-
+  https://github.com/xremap/xremap/releases/download/v{{ debian_xremap_version }}/xremap-linux-x86_64-gnome.zip
+
+debian_dconf_settings:
+  # free Control+Shift+E for kitty splits
+  - key: /desktop/ibus/panel/emoji/hotkey
+    value: "['<Control><Shift>j']"
+  - key: /org/gnome/desktop/interface/monospace-font-name
+    value: "'Hack Regular 11'"
+  - key: /org/gnome/desktop/interface/icon-theme
+    value: "'Papirus'"
+  - key: /org/gnome/desktop/privacy/remember-recent-files
+    value: "false"
+  - key: /org/gnome/desktop/sound/event-sounds
+    value: "false"
+  # macOS-like shortcuts (with xremap): tile windows on ctrl+super+arrows like
+  # ctrl+cmd+arrows on macOS, super+arrows are line/document start/end
+  - key: /org/gnome/mutter/keybindings/toggle-tiled-left
+    value: "['<Control><Super>Left']"
+  - key: /org/gnome/mutter/keybindings/toggle-tiled-right
+    value: "['<Control><Super>Right']"
+  - key: /org/gnome/desktop/wm/keybindings/maximize
+    value: "['<Control><Super>Up']"
+  - key: /org/gnome/desktop/wm/keybindings/unmaximize
+    value: "['<Control><Super>Down']"
+  # super+h/m minimize (Cmd+H/M), super+space searches apps (Cmd+Space)
+  - key: /org/gnome/desktop/wm/keybindings/minimize
+    value: "['<Super>h', '<Super>m']"
+  - key: /org/gnome/shell/keybindings/toggle-overview
+    value: "['<Super>space']"
+  - key: /org/gnome/desktop/wm/keybindings/switch-input-source
+    value: "['XF86Keyboard']"
+  - key: /org/gnome/desktop/wm/keybindings/switch-input-source-backward
+    value: "['<Shift>XF86Keyboard']"
+  # ctrl+super+q locks the screen (like macOS), super+l becomes ctrl+l
+  - key: /org/gnome/settings-daemon/plugins/media-keys/screensaver
+    value: "['<Control><Super>q']"
+  # free super+v and super+n for kitty (paste, new window)
+  - key: /org/gnome/shell/keybindings/toggle-message-tray
+    value: "@as []"
+  - key: /org/gnome/shell/keybindings/focus-active-notification
+    value: "@as []"
+
+# Removed only when empty
+debian_unused_home_dirs:
+  - Desktop
+  - Documents
+  - Music
+  - Pictures
+  - Public
+  - Templates
+  - Videos

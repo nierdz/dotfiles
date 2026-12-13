@@ -1,0 +1,11 @@
+{
+  "ale": { "branch": "master", "commit": "422c0e8ef42e2315a5b58dc281fccc59b816c37a" },
+  "fzf": { "branch": "master", "commit": "6307f4dd36e7dcc942df3e51749c198259a2c9c7" },
+  "fzf.vim": { "branch": "master", "commit": "fe5f1fd45418c1a4d905f44a59357008058cc789" },
+  "indent-blankline.nvim": { "branch": "master", "commit": "241f445e6b6e71880a5c535d450e36d9e85c9f61" },
+  "lazy.nvim": { "branch": "main", "commit": "85c7ff3711b730b4030d03144f6db6375044ae82" },
+  "supertab": { "branch": "main", "commit": "8705ae0e43b34339c06328fa6dab24ecaf21aab6" },
+  "tinted-vim": { "branch": "main", "commit": "17e8761922179d73bf0756b5eada76882564c051" },
+  "vim-jinja": { "branch": "master", "commit": "7c54e2320c5f676636cdd8697480782eebfb2bf2" },
+  "which-key.nvim": { "branch": "main", "commit": "3aab2147e74890957785941f0c1ad87d0a44c15a" }
+}

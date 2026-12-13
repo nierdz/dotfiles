@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Two-way sync between ~/protondrive and the whole Proton Drive, with rclone bisync.
+# Run every 5 minutes by a LaunchAgent (macOS) or a systemd user timer (Debian).
+# The service does nothing until the first sync was made by hand (see README.md):
+#   protondrive-sync --resync --dry-run   # check what would happen
+#   protondrive-sync --resync             # first real sync
+# Extra arguments are passed to `rclone bisync`. Keep this script bash 3.2
+# compatible: launchd runs it with macOS /bin/bash.
+set -euo pipefail
+
+remote="protondrive:"
+local_dir="$HOME/protondrive"
+filters="$HOME/.config/rclone/protondrive-filters.txt"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/protondrive-sync"
+log="$state_dir/sync.log"
+initialized="$state_dir/initialized"
+failing="$state_dir/failing"
+
+# launchd and systemd do not load the shell profile
+PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+
+mkdir -p "$state_dir"
+
+notify() {
+  if command -v osascript >/dev/null 2>&1; then
+    osascript -e "display notification \"$1\" with title \"Proton Drive sync\"" || true
+  elif command -v notify-send >/dev/null 2>&1; then
+    notify-send "Proton Drive sync" "$1" || true
+  fi
+}
+
+say() {
+  echo "$(date '+%F %T') $*" >>"$log"
+  [ -t 1 ] && echo "$*"
+  return 0
+}
+
+# Keep the log small: one previous log kept
+if [ -f "$log" ] && [ "$(wc -c <"$log")" -gt 5000000 ]; then
+  mv "$log" "$log.old"
+fi
+
+if ! command -v rclone >/dev/null 2>&1; then
+  say "rclone is not installed, nothing to do"
+  exit 0
+fi
+if ! grep -qx "$remote" <<<"$(rclone listremotes 2>/dev/null)"; then
+  say "no '$remote' rclone remote, run 'rclone config' first (see README.md)"
+  exit 0
+fi
+
+resync=false
+dry_run=false
+for arg in "$@"; do
+  case "$arg" in
+    --resync) resync=true ;;
+    --dry-run | -n) dry_run=true ;;
+  esac
+done
+if [ "$resync" = false ] && [ ! -f "$initialized" ]; then
+  say "first sync not done yet, run 'protondrive-sync --resync' by hand (see README.md)"
+  exit 0
+fi
+
+# Proton Drive cannot set modification times: compare size and SHA1 instead.
+# Its listing cache misses changes made by other clients: disabled.
+# Safety: RCLONE_TEST files must exist on both sides (--check-access), a run
+# deleting more than 50% of the files aborts (--max-delete).
+options=(
+  --filters-file "$filters"
+  --compare "size,checksum"
+  --protondrive-enable-caching=false
+  --check-access
+  --max-delete 50
+  --create-empty-src-dirs
+  --resilient
+  --recover
+  --max-lock 2m
+)
+if [ -t 1 ]; then
+  options+=(--verbose)
+else
+  options+=(--log-file "$log" --log-level INFO)
+fi
+
+if rclone bisync "$local_dir" "$remote" "${options[@]}" "$@"; then
+  if [ "$resync" = true ] && [ "$dry_run" = false ]; then
+    touch "$initialized"
+  fi
+  if [ -f "$failing" ]; then
+    rm -f "$failing"
+    notify "Sync works again"
+  fi
+  say "sync done"
+else
+  status=$?
+  say "sync failed (exit $status), see $log"
+  # Notify once per failure streak, not every 5 minutes while offline
+  if [ ! -f "$failing" ]; then
+    touch "$failing"
+    notify "Sync failed, see $log"
+  fi
+  exit "$status"
+fi

@@ -1,0 +1,4 @@
+---
+# Shared by the debian, macos and home roles: same versions on both OS.
+php_version: "8.5" # Debian: packages.sury.org, macOS: shivammathur/php tap
+composer_version: "2.11.4" # official phar, checked against getcomposer.org sha256sum
