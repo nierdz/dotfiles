@@ -1,22 +1,76 @@
 ---
+# `pre-commit install` (make hooks) installs both the pre-commit and commit-msg hooks
+default_install_hook_types: [pre-commit, commit-msg]
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - id: check-added-large-files
       - id: check-case-conflict
       - id: check-executables-have-shebangs
+      - id: check-json
       - id: check-merge-conflict
       - id: check-symlinks
-      - id: debug-statements
+      - id: check-toml
       - id: detect-private-key
       - id: end-of-file-fixer
-      - id: requirements-txt-fixer
       - id: trailing-whitespace
-  - repo: https://github.com/adrienverge/yamllint
-    rev: v1.35.1
+
+  # Secrets in staged changes (tokens, API keys, passwords in URLs...)
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # Commit messages follow docs/git_commit_template.md
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        args: [feat, fix, docs, style, refactor, perf, test, chore]
+
+  # Shell: bash files have no extension nor shebang, hence the path filter
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+        files: ^roles/home/files/(bash|bin)/
+        types: [text]
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.15.0-1
+    hooks:
+      - id: shfmt # options come from .editorconfig
+        files: ^roles/home/files/(bash|bin)/
+        types: [text]
+
+  # GitHub Actions
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+
+  # Markdown (.markdownlint-cli2.yaml)
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+
+  # yamllint and ansible-lint come from the uv virtualenv (versions pinned in uv.lock)
+  - repo: local
     hooks:
       - id: yamllint
-        name: Run yamllint
-        description: Lint yaml files
-        exclude: venv
+        name: yamllint
+        entry: yamllint
+        language: system
+        types: [yaml]
+      - id: ansible-lint
+        name: ansible-lint
+        entry: ansible-lint
+        language: system
+        pass_filenames: false
+        types: [yaml]
