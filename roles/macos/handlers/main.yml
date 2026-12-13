@@ -1,0 +1,32 @@
+---
+- name: Reload macOS keyboard shortcuts
+  ansible.builtin.command: /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+  changed_when: true
+  failed_when: false # if it does not apply, log out and back in
+
+- name: Link PHP into the Homebrew prefix
+  ansible.builtin.command: brew link --overwrite --force shivammathur/php/php@{{ php_version }}
+  changed_when: true
+
+- name: Restart Finder
+  ansible.builtin.command: killall Finder
+  changed_when: true
+  failed_when: false # not running
+
+- name: Restart Dock
+  ansible.builtin.command: killall Dock
+  changed_when: true
+  failed_when: false
+
+- name: Restart SystemUIServer
+  ansible.builtin.command: killall SystemUIServer
+  changed_when: true
+  failed_when: false
+
+- name: Reload the Proton Drive sync agent
+  ansible.builtin.shell: >-
+    launchctl bootout gui/{{ ansible_facts['user_uid'] }}/{{ macos_protondrive_agent }} 2>/dev/null;
+    sleep 1;
+    launchctl bootstrap gui/{{ ansible_facts['user_uid'] }}
+    {{ ansible_facts['user_dir'] }}/Library/LaunchAgents/{{ macos_protondrive_agent }}.plist
+  changed_when: true

@@ -1,0 +1,45 @@
+# Managed by Ansible (dotfiles repository)
+# Versioned dev tools (kubectl, terraform, node...) live in mise, not here.
+
+# GNU userland, put first in PATH by ~/.bashrc.d/00-homebrew.sh (same tools as Debian)
+brew "coreutils"
+brew "findutils"
+brew "gawk"
+brew "gnu-sed"
+brew "gnu-tar"
+brew "grep"
+brew "make"
+
+# shell & cli
+brew "bash"
+brew "bash-completion@2"
+brew "bat"
+brew "direnv"
+brew "fd"
+brew "fzf"
+brew "gh"
+brew "git"
+brew "git-delta"
+brew "htop"
+brew "jq"
+brew "mise"
+brew "neovim"
+brew "rclone" # Proton Drive sync (protondrive-sync)
+brew "ripgrep"
+brew "subversion"
+brew "telnet"
+brew "tig"
+brew "tree"
+brew "uv"
+brew "wget"
+
+# PHP is installed by Ansible from the shivammathur/php tap (version in group_vars/all.yml)
+
+# apps
+cask "firefox"
+cask "claude-code"
+cask "font-hack"
+cask "google-chrome"
+cask "keepassxc"
+cask "kitty"
+cask "spotify"

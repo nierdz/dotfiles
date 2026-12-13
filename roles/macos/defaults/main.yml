@@ -1,0 +1,33 @@
+---
+macos_brewfile: "{{ role_path }}/files/Brewfile"
+
+# System shortcuts on ctrl(+shift)+arrows, disabled so that kitty gets them (word jumps):
+# 32/34 Mission Control, 33/35 application windows, 79/80 previous space, 81/82 next space
+macos_disabled_symbolic_hotkeys: [32, 33, 34, 35, 79, 80, 81, 82]
+
+# Window tiling (Window menu, macOS 15+) on ctrl+cmd+arrows, same keys as on
+# Debian (ctrl+super+arrows). `path` is the menu path, \033 separating levels;
+# `key` is the arrow character: Uf700 up, Uf701 down, Uf702 left, Uf703 right.
+macos_window_shortcuts:
+  - { path: '\033Window\033Move & Resize\033Left', key: Uf702 }
+  - { path: '\033Window\033Move & Resize\033Right', key: Uf703 }
+  - { path: '\033Window\033Fill', key: Uf700 }
+  - { path: '\033Window\033Move & Resize\033Return to Previous Size', key: Uf701 }
+
+# Finder: show file extensions and the path bar; hidden files stay hidden
+# (toggle them with Cmd+Shift+.)
+macos_finder_defaults:
+  - { domain: NSGlobalDomain, key: AppleShowAllExtensions, value: true }
+  - { domain: com.apple.finder, key: AppleShowAllFiles, value: false }
+  - { domain: com.apple.finder, key: ShowPathbar, value: true }
+
+# Dock: hide automatically, no recent applications
+macos_dock_defaults:
+  - { key: autohide, value: true }
+  - { key: show-recents, value: false }
+
+# Screenshots go there instead of the Desktop
+macos_screenshots_dir: "{{ ansible_facts['user_dir'] }}/Pictures/Screenshots"
+
+# LaunchAgent label of the Proton Drive sync (files/launchd/<label>.plist)
+macos_protondrive_agent: local.protondrive-sync
