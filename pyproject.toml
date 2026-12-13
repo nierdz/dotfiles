@@ -1,0 +1,20 @@
+[project]
+name = "dotfiles"
+version = "0.0.0"
+description = "Workstation bootstrap for macOS and Debian testing"
+requires-python = ">=3.12"
+dependencies = [
+  "ansible>=12",
+  "psutil>=5.9",           # required by community.general.dconf
+  "python-debian>=0.1.49", # required by ansible.builtin.deb822_repository
+]
+
+[dependency-groups]
+dev = [
+  "ansible-lint>=25.8",
+  "pre-commit>=4.3",
+  "yamllint>=1.37",
+]
+
+[tool.uv]
+package = false
