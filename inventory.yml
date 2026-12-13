@@ -1,0 +1,8 @@
+---
+all:
+  hosts:
+    localhost:
+      ansible_connection: local
+      # Use the uv virtualenv everywhere: it ships psutil and python-debian.
+      # The apt module respawns itself with the system python (python3-apt).
+      ansible_python_interpreter: "{{ ansible_playbook_python }}"

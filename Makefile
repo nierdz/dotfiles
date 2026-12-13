@@ -1,88 +1,52 @@
-PROJECT_DIR := $(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
-VIRTUALENV_DIR := $(PROJECT_DIR)/venv
-VIRTUAL_ENV_DISABLE_PROMPT = true
-PYENV_VERSION ?= $(shell cat "$(PROJECT_DIR)/.python-version")
-PYTHON_BIN ?= $(shell which python3)
-PATH := $(VIRTUALENV_DIR)/bin:$(PATH)
 SHELL := /usr/bin/env bash
-
-.DEFAULT_GOAL := help
 .SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := help
 
-export PATH
+# uv's standalone installer uses ~/.local/bin, Homebrew uses /opt/homebrew (Apple Silicon)
+export PATH := $(HOME)/.local/bin:/opt/homebrew/bin:$(PATH)
 
 UNAME_S := $(shell uname -s)
-
-ifeq ($(UNAME_S),Linux)
-PACKAGE_MANAGER := sudo apt
-PACKAGE_MANAGER_INSTALL_OPTION := -y
-PACKAGE_LIST := git \
-                gnome \
-                python3-apt \
-                python3-pip \
-                python3-virtualenv \
-                vim
-endif
-
-ifeq ($(UNAME_S),Darwin)
-PACKAGE_MANAGER := brew
-PACKAGE_MANAGER_INSTALL_OPTION :=
-PACKAGE_LIST := bash \
-								bash-completion@2 \
-								bat \
-								firefox \
-								fzf \
-								git \
-								gnu-tar \
-								keepassxc \
-								kitty \
-								nextcloud \
-								node@20 \
-								php@8.2 \
-								pyenv \
-								shellcheck \
-								the_silver_searcher \
-								vim \
-								virtualenv
-endif
+TAGS ?= all
+PLAYBOOK := uv run ansible-playbook --diff --tags $(TAGS) playbook.yml
 
 help: ## Print this help
-	@grep -E '^[a-zA-Z1-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
-		| sort \
-		| awk 'BEGIN { FS = ":.*?## " }; { printf "\033[36m%-30s\033[0m %s\n", $$1, $$2 }'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
+		| awk 'BEGIN { FS = ":.*?## " }; { printf "\033[36m%-12s\033[0m %s\n", $$1, $$2 }'
 
+sudoers: ## Allow passwordless sudo for the current user (asks the password once)
+	@tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT \
+		&& echo "$(USER) ALL=(ALL) NOPASSWD: ALL" > "$$tmp" \
+		&& sudo visudo -cf "$$tmp" \
+		&& sudo install -m 0440 -o root -g 0 "$$tmp" /etc/sudoers.d/$(USER)
 
-$(VIRTUALENV_DIR)/bin/python3: $(PROJECT_DIR)/.python-version
-	command -v pyenv && pyenv install -s $(PYENV_VERSION) \
-		|| echo "Skip python install, pyenv is not installed !"
+homebrew: ## Install Homebrew (macOS)
+ifeq ($(UNAME_S),Darwin)
+	command -v brew >/dev/null || NONINTERACTIVE=1 /bin/bash -c "$$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+else
+	@echo "Homebrew is only used on macOS"
+endif
 
-$(VIRTUALENV_DIR):
-	env PYENV_VERSION=$(PYENV_VERSION) \
-		virtualenv -p $(PYTHON_BIN) $(VIRTUALENV_DIR)
+bootstrap: sudoers homebrew ## Install prerequisites (sudoers, Homebrew or apt packages, uv)
+ifeq ($(UNAME_S),Darwin)
+	brew install uv
+else
+	sudo apt-get update
+	sudo apt-get install -y curl git python3-apt
+	command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+endif
 
-$(VIRTUALENV_DIR)/bin/ansible: $(PROJECT_DIR)/requirements.txt
-	pip3 install -r $(PROJECT_DIR)/requirements.txt
-	@touch '$(@)'
+venv: ## Create or update the Python virtualenv
+	uv sync
 
-install-pip-packages: $(VIRTUALENV_DIR)/bin/python3 $(VIRTUALENV_DIR) $(VIRTUALENV_DIR)/bin/ansible ## Install python requirements
+hooks: venv ## Install pre-commit hooks
+	uv run pre-commit install
 
-install-pre-commit-hooks: ## Install pre-commit hooks
-	pre-commit install --hook-type pre-commit --hook-type commit-msg
+run: venv ## Apply the playbook (TAGS=... to limit)
+	$(PLAYBOOK)
 
-install: install-dependencies install-pip-packages install-pre-commit-hooks ansible-run ## Run all tasks to install everything
-	$(info --> Run all tasks to install everything)
+lint: venv ## Run all linters
+	uv run pre-commit run --all-files
 
-install-dependencies: ## Install dependencies
-	$(PACKAGE_MANAGER) update;
-	$(PACKAGE_MANAGER) install $(PACKAGE_MANAGER_INSTALL_OPTION) $(PACKAGE_LIST)
-	# TODO move this to ansible
-	#sudo timedatectl set-timezone Europe/Paris
-	#sudo update-alternatives --install /usr/bin/python python /usr/bin/python3 1
+install: bootstrap hooks run ## Bootstrap and apply everything
 
-ansible-run: ## Run ansible
-	ansible-playbook -K --diff playbook.yml
-
-tests: ## Run all tests
-	ansible-lint playbook.yml
-	ansible-playbook playbook.yml --syntax-check
-	pre-commit run --all-files
+.PHONY: help sudoers homebrew bootstrap venv hooks run lint install
