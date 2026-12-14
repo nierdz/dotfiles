@@ -31,6 +31,7 @@ brew "telnet"
 brew "tig"
 brew "tree"
 brew "uv"
+brew "virtualenv"
 brew "wget"
 
 # PHP is installed by Ansible from the shivammathur/php tap (version in group_vars/all.yml)

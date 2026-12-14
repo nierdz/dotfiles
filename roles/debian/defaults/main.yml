@@ -80,6 +80,7 @@ debian_packages:
   - tig
   - tree
   - unzip # xremap archive
+  - virtualenv
   - wget
   - xmlstarlet
   # network
