@@ -223,7 +223,10 @@ The leader is space; which-key lists the shortcuts.
 `~/protondrive` is synced both ways with the whole Proton Drive by
 `protondrive-sync` (rclone bisync), every 5 minutes from login (LaunchAgent on
 macOS, systemd user timer on Debian). Files are compared by size and SHA1, since
-Proton Drive cannot set modification times, and a run aborts above 50% deletions.
+Proton Drive does not keep modification times, and a run aborts above 50%
+deletions. To keep runs fast, local files are not hashed on every run: SHA1 is
+only computed for the files compared before a transfer, so a local edit that
+keeps the file size is not synced until the next `protondrive-sync --resync`.
 The rclone Proton Drive backend is still in beta.
 
 Credentials stay out of this repository: they live in
@@ -240,7 +243,8 @@ by hand. The service does nothing until the first sync below was done.
 
 Logs: `~/.local/state/protondrive-sync/sync.log`. A notification shows up when a
 sync fails (once per failure streak) and when it works again. After editing
-`roles/home/files/rclone/protondrive-filters.txt`, run `protondrive-sync --resync`.
+`roles/home/files/rclone/protondrive-filters.txt` or the `--compare` options of
+`protondrive-sync`, run `protondrive-sync --resync`.
 
 ## Development
 

@@ -62,13 +62,18 @@ if [ "$resync" = false ] && [ ! -f "$initialized" ]; then
   exit 0
 fi
 
-# Proton Drive cannot set modification times: compare size and SHA1 instead.
+# Proton Drive does not keep modification times (uploads get the upload time):
+# compare size and SHA1 instead. Hashing every local file on every run is too
+# slow, so SHA1 is only computed for files compared before a transfer
+# (--slow-hash-sync-only): a local edit that keeps the file size is not
+# detected until the next --resync.
 # Its listing cache misses changes made by other clients: disabled.
 # Safety: RCLONE_TEST files must exist on both sides (--check-access), a run
 # deleting more than 50% of the files aborts (--max-delete).
 options=(
   --filters-file "$filters"
   --compare "size,checksum"
+  --slow-hash-sync-only
   --protondrive-enable-caching=false
   --check-access
   --max-delete 50
