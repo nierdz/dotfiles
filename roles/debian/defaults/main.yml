@@ -73,6 +73,7 @@ debian_packages:
   - lsb-release
   - lsof
   - neovim
+  - pyenv
   - rclone # Proton Drive sync (protondrive-sync)
   - ripgrep
   - rsync

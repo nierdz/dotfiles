@@ -24,6 +24,7 @@ brew "htop"
 brew "jq"
 brew "mise"
 brew "neovim"
+brew "pyenv"
 brew "rclone" # Proton Drive sync (protondrive-sync)
 brew "ripgrep"
 brew "subversion"

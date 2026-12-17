@@ -88,7 +88,8 @@ Where tools come from:
 
 - **Shell**: bash with `~/.bashrc.d/` snippets (each one guarded, so a missing tool
   never breaks the shell), starship prompt, fzf, direnv, bat, ripgrep, fd, jq,
-  tig, git-delta, gh, uv, virtualenv.
+  tig, git-delta, gh, uv, virtualenv, pyenv (not initialised in the shell: no
+  shims in `PATH`, repositories that need it call it from their direnv `.envrc`).
 - **Dev tools** with mise (`roles/home/files/mise/config.toml`): node, kubectl,
   helm, kustomize, stern, terraform, tflint, packer, hadolint, dive, mkcert, mc,
   ruff, shellcheck, shfmt, starship, qwen-code.
